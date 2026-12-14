@@ -164,7 +164,7 @@ python scripts/prepare_reviews.py --data-dir PATH_CONTAINING_cache_v2 --work-dir
 python scripts/build_app_model.py --work-dir work
 ```
 
-`prepare_reviews.py` executes the notebook's own selection, cleaning and preprocessing cells; the product-selection rules are taken from the executed notebook in `reports/`, which is the run behind the published numbers.
+`prepare_reviews.py` executes the notebook's own selection, cleaning and preprocessing cells, so the app is built from exactly the same 117,237 reviews as the report.
 
 ## Limitations
 
