@@ -109,6 +109,7 @@ Exclusion rules remove accessories, replacement parts, compatible-with listings,
 ├── data/
 │   └── README.md                         # how to obtain the dataset
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -138,3 +139,7 @@ To run locally instead, install the dependencies with `pip install -r requiremen
 ## References
 
 Key methods: Blei et al. (2003) LDA · Mikolov et al. (2013) Word2Vec · Pennington et al. (2014) GloVe · Bojanowski et al. (2017) fastText · Röder et al. (2015) topic coherence · Nadeau & Bengio (2003) corrected resampled t-test · Hou et al. (2024) Amazon Reviews 2023. Full bibliography in the [report](reports/Nikitina_STA7935_Final_Report.pdf).
+
+## License
+
+Code is released under the [MIT License](LICENSE). The Amazon Reviews 2023 data is subject to its own terms; see [`data/README.md`](data/README.md).
