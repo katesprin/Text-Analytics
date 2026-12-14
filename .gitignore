@@ -22,3 +22,5 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+work/
+.pytest_cache/

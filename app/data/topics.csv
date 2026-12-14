@@ -1,0 +1,19 @@
+topic,top_words,npmi,prevalence,prev_negative,prev_positive,diff_neg_minus_pos,diff_ci_low,diff_ci_high
+0,"clean, use, automatic, manual, jura, descale, bean, need, maintenance, instruction",0.0408,0.02998819,0.02414147,0.032376446,-0.008234976,-0.009067582,-0.0074023698
+1,"review, do, read, say, just, know, get, thing, espresso, people",0.0317,0.056232892,0.051013414,0.058903318,-0.007889904,-0.009055195,-0.006724613
+2,"milk, froth, steam, frother, wand, foam, latte, make, do, cappuccino",0.1201,0.047060512,0.03554976,0.05093019,-0.015380431,-0.01644395,-0.014316912
+3,"coffee, money, starbucks, good, shop, worth, save, buy, drink, spend",0.1007,0.05259971,0.027895974,0.06606311,-0.03816714,-0.039284322,-0.03704996
+4,"grind, bean, grinder, fine, ground, good, espresso, tamp, breville, roast",0.0983,0.024584698,0.016627815,0.028185656,-0.011557842,-0.012264818,-0.010850865
+5,"espresso, use, great, make, coffee, easy, good, love, work, clean",0.0389,0.24452937,0.11218218,0.31261602,-0.20043385,-0.20237863,-0.19848907
+6,"service, month, send, work, customer, year, product, buy, warranty, repair",0.1233,0.06883203,0.14971215,0.03288551,0.11682664,0.11455181,0.119101465
+7,"love, buy, gift, day, year, use, Christmas, husband, get, wife",0.0923,0.033270925,0.019817106,0.041019138,-0.021202032,-0.022070361,-0.020333702
+8,"cup, water, small, button, size, large, fit, press, tank, need",0.0812,0.040629726,0.026379695,0.045735482,-0.019355787,-0.020303477,-0.018408097
+9,"coffee, cup, hot, brew, like, water, maker, make, taste, good",0.0261,0.05309529,0.054371174,0.050689492,0.003681682,0.0023231541,0.0050402097
+10,"work, do, just, try, return, time, buy, stop, coffee, month",0.021,0.07371802,0.1510041,0.03772467,0.11327943,0.11136882,0.115190044
+11,"espresso, good, year, quality, price, model, do, steam, look, old",0.0078,0.057398193,0.05259864,0.057598457,-0.0049998164,-0.006321964,-0.003677669
+12,"water, turn, drip, cup, do, light, espresso, make, tray, start",0.0218,0.03954448,0.056996986,0.028902797,0.02809419,0.02681845,0.029369928
+13,"nespresso, pod, capsule, coffee, keurig, order, try, use, flavor, vertuo",0.0792,0.03654568,0.026484592,0.041311726,-0.014827134,-0.01580216,-0.013852108
+14,"filter, use, plastic, ground, handle, clean, steam, basket, holder, metal",0.0812,0.036850724,0.048111476,0.029519608,0.018591868,0.017380256,0.01980348
+15,"shot, espresso, pull, double, pressure, single, crema, portafilter, make, good",0.0792,0.028893156,0.02214098,0.031406045,-0.009265065,-0.010114404,-0.008415726
+16,"box, look, new, product, item, come, do, kitchen, counter, open",0.0474,0.03579486,0.047803707,0.031051064,0.016752644,0.015455308,0.018049978
+17,"water, unit, leak, pump, tank, time, start, problem, run, use",0.0472,0.040408324,0.077169895,0.023074718,0.05409518,0.05273926,0.0554511

@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#6F4E37"
+base = "light"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

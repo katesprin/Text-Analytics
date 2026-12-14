@@ -7,12 +7,27 @@
 ![gensim](https://img.shields.io/badge/gensim-4.4-4B8BBE)
 ![statsmodels](https://img.shields.io/badge/statsmodels-0.15-1f77b4)
 ![Colab](https://img.shields.io/badge/Run%20in-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-live%20app-FF4B4B?logo=streamlit&logoColor=white)
 
 Star ratings tell you *how* satisfied customers are, not *why*. This project mines the text of Amazon reviews for 2,449 espresso machines to find which themes drive negative ratings, which text representation best predicts a review's rating, and how complaints differ between budget and premium machines.
 
-📄 **[Read the full report (PDF)](reports/Nikitina_STA7935_Final_Report.pdf)** · 📓 **[Analysis notebook](notebooks/espresso_reviews_analysis.ipynb)** · 🌐 **[Notebook with all outputs (HTML)](reports/analysis_notebook.html)**
+🚀 **[Try the live app](https://espresso-review-analyzer.streamlit.app/)** · 📄 **[Read the full report (PDF)](reports/Nikitina_STA7935_Final_Report.pdf)** · 📓 **[Analysis notebook](notebooks/espresso_reviews_analysis.ipynb)** · 🌐 **[Notebook with all outputs (HTML)](reports/analysis_notebook.html)**
 
 > Final project for STA 7935: Current Topics in Big Data Analytics, Fall 2026.
+
+## Interactive app
+
+**[espresso-review-analyzer.streamlit.app](https://espresso-review-analyzer.streamlit.app/)** turns the analysis into something you can try:
+
+- **Analyze a review:** paste any review to get its predicted rating class, the words pushing it toward a good or bad rating, and its mix of the 18 topics
+- **What reviews talk about:** every topic, with how much more common it is in negative than positive reviews (95% CIs) and the words most tied to each rating
+- **Trends over time** and **price tiers:** topic and rating patterns from 2006 to 2023 and across Budget, Mid-range and Premium machines
+
+<p align="center">
+  <img src="figures/app_analyze.png" width="90%" alt="Review analyzer: predicted rating, influential words and topic mix">
+</p>
+
+The app reproduces the report's models exactly: the same 117,237 reviews, the same 10,124-term TF-IDF with logistic regression (macro-F1 0.649 on a 20% hold-out vs 0.648 in cross-validation) and the same K = 18 LDA topics. It ships only model parameters and aggregate tables, no review text, and runs without gensim or scikit-learn. See [Rebuilding the app](#rebuilding-the-app).
 
 ---
 
@@ -105,6 +120,14 @@ Exclusion rules remove accessories, replacement parts, compatible-with listings,
 ├── reports/
 │   ├── Nikitina_STA7935_Final_Report.pdf # 8-page write-up
 │   └── analysis_notebook.html            # executed notebook with all outputs
+├── app/                                  # Streamlit review analyzer (live app)
+│   ├── streamlit_app.py                  # UI
+│   ├── analyzer.py                       # tokenization, rating model and LDA inference (NumPy only)
+│   ├── model/                            # TF-IDF vocabulary, idf, logistic regression and LDA parameters
+│   ├── data/                             # aggregate tables for the explorer tabs
+│   ├── tests/                            # 9 pytest tests, including an end-to-end app run
+│   └── requirements.txt
+├── scripts/                              # rebuild the app's model from the raw data
 ├── figures/                              # key figures exported from the notebook
 ├── data/
 │   └── README.md                         # how to obtain the dataset
@@ -124,6 +147,24 @@ The notebook was built for Google Colab and reproduces every number, table and f
 The first run streams both files once and takes about an hour or more; intermediate results are cached to Drive, so reruns are fast. Random seed 42 is used throughout (LDA seeds 42, 43, 44).
 
 To run locally instead, install the dependencies with `pip install -r requirements.txt`, remove the `google.colab` mount in Section 0, and point `DATA_DIR` at a local folder.
+
+## Rebuilding the app
+
+```bash
+pip install -r app/requirements.txt pytest
+pytest app/tests                            # 9 tests
+streamlit run app/streamlit_app.py          # run locally
+```
+
+To regenerate `app/model` and `app/data` from scratch, run the notebook once in Colab (it caches `candidate_products.parquet` and `candidate_reviews.parquet` in `cache_v2/` on Drive), download that folder, then:
+
+```bash
+pip install -r scripts/requirements.txt     # pins pandas 2.2.3 like the notebook
+python scripts/prepare_reviews.py --data-dir PATH_CONTAINING_cache_v2 --work-dir work
+python scripts/build_app_model.py --work-dir work
+```
+
+`prepare_reviews.py` executes the notebook's own selection, cleaning and preprocessing cells; the product-selection rules are taken from the executed notebook in `reports/`, which is the run behind the published numbers.
 
 ## Limitations
 

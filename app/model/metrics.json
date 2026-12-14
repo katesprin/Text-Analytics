@@ -1,0 +1,23 @@
+{
+  "n_reviews": 117237,
+  "n_train": 93789,
+  "n_test": 23448,
+  "n_terms": 10124,
+  "macro_f1": 0.6489261015732528,
+  "accuracy": 0.7812180143295804,
+  "majority_class_accuracy": 0.661207778915046,
+  "per_class_f1": {
+    "Negative": 0.7673856916798534,
+    "Neutral": 0.29186281102891726,
+    "Positive": 0.8875298020109879
+  },
+  "lda_k": 18,
+  "lda_reviews": 104780,
+  "lda_terms": 5221,
+  "lda_mean_npmi": 0.06323392281442929,
+  "lda_numpy_vs_gensim_max_diff": 0.0942342892301866,
+  "years": [
+    2000,
+    2023
+  ]
+}

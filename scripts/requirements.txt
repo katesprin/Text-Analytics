@@ -1,0 +1,9 @@
+pandas==2.2.3
+numpy<2.3
+pyarrow
+langdetect
+simplemma
+scikit-learn
+scipy
+matplotlib
+gensim==4.4.0
