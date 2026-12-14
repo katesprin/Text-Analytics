@@ -134,7 +134,7 @@ To run locally instead, install the dependencies with `pip install -r requiremen
 
 ## Author
 
-**Nikitina** · STA 7935, Fall 2026
+**Kate Nikitina** 
 
 ## References
 
