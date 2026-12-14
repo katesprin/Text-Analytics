@@ -11,13 +11,13 @@
 
 Star ratings tell you *how* satisfied customers are, not *why*. This project mines the text of Amazon reviews for 2,449 espresso machines to find which themes drive negative ratings, which text representation best predicts a review's rating, and how complaints differ between budget and premium machines.
 
-🚀 **[Try the live app](https://espresso-review-analyzer.streamlit.app/)** · 📄 **[Read the full report (PDF)](reports/Nikitina_STA7935_Final_Report.pdf)** · 📓 **[Analysis notebook](notebooks/espresso_reviews_analysis.ipynb)** · 🌐 **[Notebook with all outputs (HTML)](reports/analysis_notebook.html)**
+🚀 **[Try the live app](https://coffee-review-analyzer.streamlit.app/)** · 📄 **[Read the full report (PDF)](reports/Nikitina_STA7935_Final_Report.pdf)** · 📓 **[Analysis notebook](notebooks/espresso_reviews_analysis.ipynb)** · 🌐 **[Notebook with all outputs (HTML)](reports/analysis_notebook.html)**
 
 > Final project for STA 7935: Current Topics in Big Data Analytics, Fall 2026.
 
 ## Interactive app
 
-**[espresso-review-analyzer.streamlit.app](https://espresso-review-analyzer.streamlit.app/)** turns the analysis into something you can try:
+**[coffee-review-analyzer.streamlit.app](https://coffee-review-analyzer.streamlit.app/)** turns the analysis into something you can try:
 
 - **Analyze a review:** paste any review to get its predicted rating class, the words pushing it toward a good or bad rating, and its mix of the 18 topics
 - **What reviews talk about:** every topic, with how much more common it is in negative than positive reviews (95% CIs) and the words most tied to each rating
