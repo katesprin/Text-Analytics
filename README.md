@@ -7,6 +7,7 @@
 ![gensim](https://img.shields.io/badge/gensim-4.4-4B8BBE)
 ![statsmodels](https://img.shields.io/badge/statsmodels-0.15-1f77b4)
 ![Colab](https://img.shields.io/badge/Run%20in-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Transformers-DistilRoBERTa%20%7C%20Qwen2.5-FFD21E?logo=huggingface&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-live%20app-FF4B4B?logo=streamlit&logoColor=white)
 
 Star ratings tell you *how* satisfied customers are, not *why*. This project mines the text of Amazon reviews for 2,449 espresso machines to find which themes drive negative ratings, which text representation best predicts a review's rating, and how complaints differ between budget and premium machines.
@@ -37,6 +38,7 @@ The app reproduces the report's models exactly: the same 117,237 reviews, the sa
 |---|---|
 | **What separates negative from positive reviews?** | Negative reviews are about what failed and what happened next: customer service and warranty repairs, machines that stop working and get returned, and leaks. Positive reviews are general praise and savings versus coffee shops. |
 | **Which text representation predicts rating best?** | Plain TF-IDF (macro-F1 **0.648**). Skip-gram and fastText tied with it; CBOW and GloVe were significantly worse. No embedding beat TF-IDF. |
+| **Do modern language models do better?** | Yes. A fine-tuned **DistilRoBERTa** reaches macro-F1 **0.738** on the same test reviews (+0.090, 95% CI [+0.083, +0.097]). A **zero-shot LLM** (Qwen2.5-1.5B) with no training beats TF-IDF too (+0.051), but almost never predicts 3★. [Details](#beyond-bag-of-words-transformers-and-llms) |
 | **Do cheaper machines get worse reviews?** | Yes: 29.9% of Budget reviews are negative vs. 22.7% for Premium. After adjusting for machine type and period, the odds ratio is **0.77** [0.60, 0.99]. Failure and service complaints weigh *more* heavily at higher price tiers. These are associations, not causal effects. |
 | **How have themes changed?** | Technical espresso topics (grinding, milk frothing, filters) declined from 2006 to 2023, while general praise, capsule machines and "stopped working" complaints rose. |
 
@@ -111,12 +113,60 @@ Exclusion rules remove accessories, replacement parts, compatible-with listings,
   <img src="figures/wordcloud_neg_vs_pos.png" width="96%" alt="Word clouds of negative vs positive reviews">
 </p>
 
+## Beyond bag-of-words: transformers and LLMs
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/katesprin/Text-Analytics/blob/main/notebooks/llm_vs_tfidf.ipynb)
+
+RQ2 found that no word embedding beat TF-IDF. This extension asks whether **contextual language models** do, using the same 80/20 split (89,099 training and 23,448 test reviews):
+
+- **Fine-tuned DistilRoBERTa** (82M parameters): reviews truncated to 256 tokens, 2 epochs, AdamW with warmup, class-weighted loss to match the balanced baseline, epoch chosen on a 5% validation split. 20 minutes on a free Colab T4.
+- **Zero-shot Qwen2.5-1.5B-Instruct** (open, Apache-2.0): never trained on these reviews. It is asked how many stars the customer gave, and its probabilities for the digits 1–5 are read directly (no text parsing) and summed into the three classes. Scored on a stratified sample of 2,000 test reviews.
+
+**Full test set (23,448 reviews)**
+
+| Model | Macro-F1 | Accuracy | F1 Negative | F1 Neutral | F1 Positive |
+|---|---|---|---|---|---|
+| TF-IDF + logistic regression | 0.648 | 78.1% | 0.768 | 0.290 | 0.887 |
+| **Fine-tuned DistilRoBERTa** | **0.738** | **86.7%** | **0.849** | **0.418** | **0.948** |
+
+**All three models on the same 2,000 test reviews**
+
+| Model | Macro-F1 | Accuracy | F1 Neutral |
+|---|---|---|---|
+| TF-IDF + logistic regression | 0.622 | 76.8% | 0.240 |
+| **Fine-tuned DistilRoBERTa** | **0.709** | 85.7% | **0.344** |
+| Zero-shot Qwen2.5-1.5B | 0.673 | **87.8%** | 0.229 |
+
+**Paired bootstrap of macro-F1 differences** (2,000 resamples of reviews)
+
+| Comparison | Difference | 95% CI |
+|---|---|---|
+| Fine-tuned − TF-IDF (full test set) | **+0.090** | [+0.083, +0.097] |
+| Zero-shot − TF-IDF (2,000-review sample) | +0.051 | [+0.020, +0.084] |
+| Zero-shot − fine-tuned (2,000-review sample) | −0.035 | [−0.066, −0.003] |
+
+<p align="center">
+  <img src="figures/llm_vs_tfidf.png" width="70%" alt="F1 by class for TF-IDF, fine-tuned DistilRoBERTa and zero-shot Qwen">
+</p>
+<p align="center">
+  <img src="figures/llm_confusion_matrices.png" width="96%" alt="Confusion matrices for the three models">
+</p>
+
+**What this shows**
+- **Context matters, but only when the model can learn from it.** Static embeddings (Word2Vec, GloVe) averaged over a review could not beat TF-IDF; a transformer fine-tuned on the same labelled reviews beats it clearly, with the biggest gain on the hardest class (Neutral F1 0.29 → 0.42).
+- **A general LLM already understands reviews well with no training.** Zero-shot Qwen has the highest accuracy and catches the most negative reviews (87% recall), and its expected star rating correlates 0.83 with the true rating (Spearman). 95% of its star predictions are within one star.
+- **But it avoids the middle.** It labels only 17% of 3★ reviews as neutral, splitting the rest between negative and positive, which caps its macro-F1. Fine-tuning teaches a model where this dataset draws the 3★ line.
+- **Cost matters for deployment.** TF-IDF trains in seconds on a CPU and powers the [live app](https://coffee-review-analyzer.streamlit.app/); the transformer needs a GPU for 20 minutes but is 9 points better. That trade-off depends on how much a missed negative review costs.
+
+Code: [`llm/`](llm/) (shared split, fine-tuning loop, zero-shot scoring, paired bootstrap; tested with tiny local models in `llm/tests/`) and [`notebooks/llm_vs_tfidf.ipynb`](notebooks/llm_vs_tfidf.ipynb). Results: [`results/llm/`](results/llm/).
+
 ## Repository structure
 
 ```
 .
 ├── notebooks/
-│   └── espresso_reviews_analysis.ipynb   # end-to-end pipeline: selection → cleaning → models → tables
+│   ├── espresso_reviews_analysis.ipynb   # end-to-end pipeline: selection → cleaning → models → tables
+│   └── llm_vs_tfidf.ipynb                # fine-tuned transformer and zero-shot LLM (Colab GPU)
 ├── reports/
 │   ├── Nikitina_STA7935_Final_Report.pdf # 8-page write-up
 │   └── analysis_notebook.html            # executed notebook with all outputs
@@ -127,6 +177,8 @@ Exclusion rules remove accessories, replacement parts, compatible-with listings,
 │   ├── data/                             # aggregate tables for the explorer tabs
 │   ├── tests/                            # 9 pytest tests, including an end-to-end app run
 │   └── requirements.txt
+├── llm/                                  # fine-tuned transformer and zero-shot LLM vs TF-IDF (with tests)
+├── results/llm/                          # metrics, confusion matrices and bootstrap results from the Colab run
 ├── scripts/                              # rebuild the app's model from the raw data
 ├── figures/                              # key figures exported from the notebook
 ├── data/

@@ -1,0 +1,21 @@
+{
+  "ft_model": "distilroberta-base",
+  "zs_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "epochs": 2,
+  "max_length": 256,
+  "batch_size": 32,
+  "n_fit": 89099,
+  "n_val": 4690,
+  "n_test": 23448,
+  "n_zeroshot": 2000,
+  "gpu": "Tesla T4",
+  "tfidf_minutes": 0.36,
+  "finetune_minutes": 20.08,
+  "zeroshot_minutes": 2.95,
+  "zeroshot_star_level": {
+    "exact_star_accuracy": 0.327,
+    "within_one_star": 0.947,
+    "mae_expected_stars": 0.741,
+    "spearman_expected_vs_true": 0.829
+  }
+}
