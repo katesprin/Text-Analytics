@@ -91,6 +91,13 @@ def test_full_pipeline_runs_and_resumes(reviews, tiny_models, tmp_path):
     assert full["macro_f1"].between(0, 1).all()
     # TF-IDF easily separates the synthetic classes
     assert full.loc[full["model"].str.startswith("TF-IDF"), "macro_f1"].item() > 0.9
+    # each bootstrap point estimate must equal the difference of the scores in the tables
+    m = sample.set_index("model")["macro_f1"]
+    tf, fine, zero = m.iloc[0], m.iloc[1], m.iloc[2]
+    b = boot.set_index("comparison")["diff"]
+    assert np.isclose(b.iloc[0], full["macro_f1"].iloc[1] - full["macro_f1"].iloc[0])
+    assert np.isclose(b.iloc[1], zero - tf)
+    assert np.isclose(b.iloc[2], zero - fine)
     p = np.load(tmp_path / "proba_zeroshot.npy")
     assert p.shape == (40, 3) and np.allclose(p.sum(1), 1, atol=1e-5)
     info = json.loads((tmp_path / "run_info.json").read_text())

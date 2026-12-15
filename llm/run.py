@@ -127,7 +127,11 @@ def main(argv=None):
     names = {"tfidf": "TF-IDF + logistic regression", "finetuned": f"Fine-tuned {a.ft_model}",
              "zeroshot": f"Zero-shot {a.zs_model.split('/')[-1]}"}
     y_test = y[test_idx]
-    in_zs = np.isin(test_idx, zs_idx)
+    # zs_idx is sorted by row number while test_idx is in split order: map each zero-shot row to its
+    # position in the test arrays so that every comparison pairs predictions for the same review
+    pos_in_test = {row: i for i, row in enumerate(test_idx)}
+    zs_pos = np.array([pos_in_test[r] for r in zs_idx], dtype=int)
+    assert (test_idx[zs_pos] == zs_idx).all()
     full_rows, sample_rows, boot_rows = [], [], []
     for k, p in probs.items():
         if p is None:
@@ -136,7 +140,7 @@ def main(argv=None):
         if k != "zeroshot":
             full_rows.append({"model": names[k], **evaluate.scores(y_test, pred)})
             evaluate.confusion(y_test, pred).to_csv(a.out / f"confusion_{k}.csv")
-            sample_rows.append({"model": names[k], **evaluate.scores(y_test[in_zs], pred[in_zs])})
+            sample_rows.append({"model": names[k], **evaluate.scores(y_test[zs_pos], pred[zs_pos])})
         else:
             sample_rows.append({"model": names[k], **evaluate.scores(y[zs_idx], pred)})
             evaluate.confusion(y[zs_idx], pred).to_csv(a.out / "confusion_zeroshot.csv")
@@ -147,10 +151,10 @@ def main(argv=None):
                           **evaluate.paired_bootstrap(y_test, base_full, probs["finetuned"].argmax(1))})
     if probs.get("zeroshot") is not None:
         boot_rows.append({"comparison": "Zero-shot − TF-IDF (zero-shot sample)",
-                          **evaluate.paired_bootstrap(y[zs_idx], base_full[in_zs], probs["zeroshot"].argmax(1))})
+                          **evaluate.paired_bootstrap(y[zs_idx], base_full[zs_pos], probs["zeroshot"].argmax(1))})
         if probs.get("finetuned") is not None:
             boot_rows.append({"comparison": "Zero-shot − fine-tuned (zero-shot sample)",
-                              **evaluate.paired_bootstrap(y[zs_idx], probs["finetuned"].argmax(1)[in_zs],
+                              **evaluate.paired_bootstrap(y[zs_idx], probs["finetuned"].argmax(1)[zs_pos],
                                                           probs["zeroshot"].argmax(1))})
 
     stars_path = a.out / "proba_zeroshot_stars.npy"
